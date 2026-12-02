@@ -16,17 +16,14 @@ When sources conflict, surface the conflict instead of silently choosing a conve
 ## Update policy
 
 - Update architecture docs when boundaries, interfaces, or important flows change.
-- Add decision records for consequential choices that future maintainers may revisit.
-- Add learning notes only when they preserve reusable understanding.
+- Add decision records (`templates/decision-record.md`) for consequential choices future maintainers may revisit.
+- Add lesson/learning notes only when they preserve reusable understanding.
 - Avoid duplicate docs, stale snapshots, and commit-by-commit diaries.
-- Keep history in Git; use Markdown to explain meaning and current understanding.
+- Keep history in Git; use Markdown for meaning and current understanding.
 - Preserve human-authored wording and unrelated changes.
 
-## Suggested decision record
+## Freshness
 
-For a consequential decision, capture:
-- Context and constraints.
-- Decision.
-- Alternatives considered.
-- Consequences and trade-offs.
-- Status (proposed, accepted, superseded).
+- Every architecture doc, milestone review, and change digest carries a commit anchor (`Verified against`).
+- When touching a subsystem, re-check the nearby doc against the code. If it is stale, fix it or flag it in the completion response; never leave known-stale docs unmentioned.
+- Mark superseded decisions as superseded and link the replacement; do not delete them.

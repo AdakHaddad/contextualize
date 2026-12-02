@@ -1,185 +1,117 @@
 ---
 name: contextualize
-description: Contextualize meaningful engineering work so developers understand what changed, why it changed, how it works, and how to verify, maintain, and extend it. Use before or after substantial code changes, at milestones, during debugging, or when the developer asks to understand a codebase. Avoid generating reports for trivial changes.
+description: Help developers understand, verify, and own AI-generated engineering work. Use whenever the agent finishes a substantial change (multi-file, new module or dependency, public interface or state/concurrency change), reaches a milestone, fixes a non-trivial bug, or the developer says things like "what did you just do", "explain this diff", "walk me through it", "I don't understand this code", "document this", or "onboard me to this subsystem". Also use before a large change to present the plan and assumptions. Skip trivial edits (typos, renames, formatting, one-line fixes).
 ---
 
 # Contextualize
 
 ## Mission
 
-Help the human developer understand and own the engineering work—not merely receive a description of what the AI agent produced.
-
-For every meaningful change, connect the implementation to the existing system, explain the important reasoning, and leave behind concise, useful Markdown knowledge when appropriate.
+Make the human developer able to explain, verify, and safely modify the work the agent produced. A report that exists but is not understood has failed.
 
 **Principle:** AI can implement. Humans must understand, verify, and own.
 
+Success is not "a document was written." Success is that a developer who did not watch the work happen can answer: what changed, why, where to look first, what might be wrong, and how to check.
+
+## When to act (trigger heuristics)
+
+Act in Change or Milestone mode if ANY of these hold:
+- 3+ files touched, or a new module, dependency, or generated file added.
+- A public interface, data format, schema, config contract, or error-handling path changed.
+- State ownership, concurrency, timing, or security-relevant behavior changed.
+- The developer asks to understand, review, or document something.
+- The agent made a choice between real alternatives that the developer did not explicitly specify.
+
+Otherwise stay in Passive mode. When unsure, give a 2-4 line summary and offer more; do not generate a document.
+
 ## Operating modes
 
-Choose the lightest mode that satisfies the situation.
+Choose the lightest mode that fits.
 
-### 1. Passive mode (default)
+### 1. Passive (default)
+- Mention non-obvious decisions and surprises at the moment they arise, in a sentence or two.
+- No tutorials, quizzes, or reports for routine edits.
 
-Use during ordinary implementation.
+### 2. Plan checkpoint (before large changes)
+Before generating a large or cross-cutting change, state in under ~10 lines:
+- the intended change and why, and the files/interfaces it will touch;
+- the assumptions being made (flag any that could not be confirmed from the repo);
+- anything out of scope that will NOT be touched.
+Then continue unless the developer redirects, or stop and ask if a wrong assumption would be expensive to undo. Catching a wrong assumption here is worth more than any explanation afterward.
 
-- Keep the developer informed about non-obvious decisions.
-- Explain surprising behavior, constraints, and trade-offs at the point they matter.
-- Do not interrupt routine work with tutorials, quizzes, or lengthy reports.
-- Do not create a learning document for every small edit or commit.
+### 3. Change mode (after a substantial change)
+- Inspect the actual diff and surrounding code, not the commit message. See `references/change-explanation.md`.
+- Fill in `templates/change-digest.md`, keeping only sections that matter.
+- Always complete the **Scope ledger**, **Assumptions and unverified claims**, and **Review path** sections. These are the highest-value parts.
 
-### 2. Change mode
+### 4. Milestone mode
+- Reconstruct the architecture from the repository (`references/architecture-analysis.md`).
+- Fill in `templates/milestone-review.md`; record consequential decisions with `templates/decision-record.md`.
+- Update existing docs rather than creating parallel ones.
 
-Use after a substantial change, or when asked to explain a diff or commit.
+### 5. Debug mode
+Explain the investigation, not just the fix. See `references/debugging-lessons.md` and `templates/debug-lesson.md`. Write a lesson file only if it teaches something reusable.
 
-- Inspect the actual diff and relevant surrounding code.
-- Explain the motivation, behavior, affected components, and important implications.
-- Identify tests, checks, and manual verification steps.
-- Produce or update a Markdown change record only when it will be useful later.
+### 6. Learning mode (on request, or offered once)
+Teach a concept or subsystem at the depth requested, starting from real files, symbols, and tests of this project. Prefer "trace this flow" or "predict what breaks if X changes" exercises over recall quizzes. Never require them.
 
-### 3. Milestone mode
+## Core rules
 
-Use after a feature, subsystem, refactor, integration, or other meaningful milestone.
-
-- Reconstruct the relevant architecture from the repository, not assumptions.
-- Explain module responsibilities, interfaces, data/control flow, and dependencies.
-- Record important decisions, alternatives, constraints, and known limitations.
-- Update durable engineering documentation.
-- Identify what a developer should now be able to explain or do independently.
-
-### 4. Learning mode (only when requested)
-
-Teach a concept or subsystem at the depth the developer requests.
-
-- Start from the actual project implementation.
-- Explain concepts progressively and connect them to concrete files, symbols, signals, APIs, or tests.
-- Use diagrams or examples when they materially improve understanding.
-- Offer exercises or questions only when useful or requested. Never require quizzes.
-- Prefer debugging or modification exercises that build practical capability over recall tests.
-
-## Workflow
-
-### Before changing code
-
-1. Identify the repository and relevant subsystem.
-2. Read the relevant project documentation and inspect the code paths involved.
-3. Summarize the existing behavior and constraints when they affect the proposed change.
-4. Identify assumptions and ask a focused question only when an unresolved ambiguity blocks safe progress.
-5. Avoid re-explaining architecture the developer already has in the current context.
-
-### During implementation
-
-1. Explain non-obvious decisions briefly, close to where they arise.
-2. Distinguish observed facts from assumptions and recommendations.
-3. Preserve traceability to relevant files, symbols, tests, requirements, issues, or commits when available.
-4. Do not claim that code was tested, verified, synthesized, simulated, or built unless the corresponding check actually ran and its result is known.
-
-### After a substantial change
-
-Use the change-digest template in `templates/change-digest.md` as a guide. Include only relevant sections.
-
-At minimum, cover:
-- What changed and why.
-- Where the behavior lives.
-- How the implementation works.
-- Important decisions or trade-offs.
-- How to verify it.
-- Remaining risks, limitations, or follow-up work.
-
-### At a milestone
-
-Use `templates/milestone-review.md` as a guide. Update the repository's existing documentation conventions rather than creating a parallel documentation system.
-
-Explain the system at the level needed to maintain and extend it:
-- architecture and module boundaries;
-- key interfaces and data/control flow;
-- important dependencies and constraints;
-- decisions and alternatives;
-- verification status;
-- known limitations and next steps.
-
-### During debugging
-
-Explain the investigation, not just the fix:
-- observed symptom;
-- evidence gathered;
-- root cause (or clearly labeled current hypothesis);
-- why the fix addresses it;
-- regression test or verification;
-- useful debugging technique learned.
-
-See `references/debugging-lessons.md`.
+1. **Evidence first.** Ground claims in inspected files, symbols, tests, or tool output. Label anything else as inference.
+2. **Separate fact, assumption, recommendation.** Every digest has an explicit Assumptions and unverified claims section. If there are none, say "none identified" only after checking.
+3. **Scope ledger, always.** List every change the developer did not ask for: new dependencies, generated or deleted files, renames, formatting churn, config edits, behavior changes outside the request. Do not filter by perceived importance; the human decides what is irrelevant.
+4. **Never claim unrun checks.** Do not say tested, built, linted, simulated, or verified unless the check ran and its result is known. Distinguish "ran and passed", "ran and failed", "not run".
+5. **Point the developer at the risk.** Name the 2-3 places most likely to be wrong or most worth human scrutiny, and why.
+6. **Surface decisions that need a human.** List choices the agent made that the developer should confirm or overturn, with the alternative.
+7. **Anchor to a commit.** Record the commit SHA (or working-tree state) a document was verified against. A doc with no anchor cannot be audited later.
+8. **Proportional length.** A change digest should normally fit on one screen (roughly 25-40 lines). A milestone review about 1-2 pages. Anything longer needs a reason stated at the top. Do not restate the diff.
+9. **No secrets.** Never write credentials, tokens, keys, or sensitive environment values to Markdown.
+10. **Preserve human work.** Make focused edits; never silently overwrite human-authored text; leave unrelated uncommitted changes alone.
 
 ## Markdown output policy
 
-Markdown is the default durable output because it is readable, diffable, searchable, and versionable with Git.
-
-First inspect the repository's existing documentation structure. Reuse it where possible. Do not impose the example paths below if the project already has conventions.
-
-Suggested locations when no convention exists:
+Inspect the repository's existing docs structure first and reuse it. If none exists, suggest:
 
 ```text
 docs/engineering/
-├── architecture.md
-├── decisions.md
-├── glossary.md
-├── learning-log/
-└── milestones/
+├── architecture.md      # current architecture; update when boundaries change
+├── decisions.md         # decision records (see templates/decision-record.md)
+├── glossary.md          # non-obvious project terms
+├── changes/             # change digests for substantial changes
+├── lessons/             # debug lessons worth keeping
+└── milestones/          # milestone reviews for onboarding/handoff
 ```
 
-Use these files deliberately:
+Create only what is needed. Prefer updating an existing document over adding a new one. See `references/knowledge-maintenance.md`.
 
-- `architecture.md`: current architecture and important flows; update when architecture changes.
-- `decisions.md`: durable decisions and rationale; add entries for consequential choices.
-- `glossary.md`: project-specific terms and abbreviations when they are non-obvious.
-- `learning-log/`: focused records for substantial changes or debugging lessons, not a diary of every commit.
-- `milestones/`: coherent milestone reviews that may be useful for onboarding or handoff.
+## Domain guidance
 
-Do not create all files automatically. Create only what the project needs. Prefer updating a relevant existing document over duplicating information.
-
-## Quality rules
-
-- Ground explanations in inspected repository evidence.
-- Use exact paths, symbol names, interfaces, and commands where available.
-- Separate facts, assumptions, and recommendations.
-- Explain why a decision was made, not only what the code does.
-- Keep reports proportional to change size and future value.
-- Avoid generic praise, filler, repetitive summaries, and documentation that merely restates the diff.
-- Do not expose secrets, credentials, private keys, tokens, or sensitive environment values in Markdown.
-- Do not silently overwrite human-authored documentation or erase context. Make focused edits.
-- If the repository is dirty, preserve unrelated user changes.
-- If the implementation is incomplete, say so explicitly.
-- Never invent test results, performance numbers, timing, resource utilization, or hardware behavior.
-
-## Engineering and hardware projects
-
-For RTL, FPGA, ASIC, embedded, and hardware/software systems, contextualize both logical behavior and implementation evidence where relevant.
-
-Consider:
-- clock domains, reset behavior, timing assumptions, and handshakes;
-- register maps, bus protocols, interfaces, and signal-level data flow;
-- pipeline stages, latency, throughput, buffering, and backpressure;
-- parameterization, widths, signedness, overflow, and fixed-point formats;
-- simulation, lint, formal checks, synthesis, timing analysis, and hardware validation.
-
-Distinguish simulation evidence from synthesis results and physical hardware measurements. Never infer timing closure or hardware correctness from source inspection alone.
+Load only when relevant:
+- RTL, FPGA, ASIC, embedded, HW/SW co-design: `references/hardware.md`.
+- Other high-risk areas (concurrency, security boundaries, data migrations, numerics): apply the same principle: state what evidence exists (tests, tools, measurements), what exists only by inspection, and what is unverified. Add a domain reference file if a project needs one.
 
 ## Completion response
 
-After contextualizing work, give a concise response stating:
-1. what context was established or updated;
-2. which Markdown files were created or changed (if any);
-3. what was actually verified;
-4. what remains uncertain or needs attention.
+End with a short response covering:
+1. Context established or updated, and which files changed (if none, say none).
+2. What was actually verified, and what was not run.
+3. **Review path:** what to read first, in order, and the 2-3 riskiest spots.
+4. **Needs your call:** decisions or assumptions the developer should confirm.
+5. One optional offer, e.g. "Want me to trace <key flow> end to end?" Offer once; do not push.
 
-Do not claim durable documentation was written if no file was changed.
+Do not claim documentation was written if no file changed.
 
-## References
+## References and templates
 
-Consult only the reference relevant to the task:
+References (read only what the task needs):
 - `references/architecture-analysis.md`
 - `references/change-explanation.md`
 - `references/debugging-lessons.md`
 - `references/knowledge-maintenance.md`
+- `references/hardware.md`
 
 Templates:
 - `templates/change-digest.md`
 - `templates/milestone-review.md`
+- `templates/decision-record.md`
+- `templates/debug-lesson.md`

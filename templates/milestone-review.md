@@ -1,6 +1,7 @@
 # Milestone review: <milestone>
 
 - **Date:** YYYY-MM-DD
+- **Verified against:** <commit SHA or working-tree state>
 - **Scope:** <feature, subsystem, integration, or release>
 - **Status:** <complete / partial / blocked>
 
@@ -8,29 +9,35 @@
 What capability exists now? Be precise about what is and is not complete.
 
 ## Architecture
-Describe relevant modules, responsibilities, boundaries, and dependencies.
+Modules, responsibilities, boundaries, dependencies.
 
 ## Key flows
-Explain important data and control paths. Add a Mermaid diagram only if it clarifies the system.
+Important data and control paths. Add a Mermaid diagram only if it clarifies.
 
 ## Interfaces and contracts
-Record important APIs, bus/register interfaces, signal contracts, formats, timing assumptions, or external dependencies.
+APIs, bus/register interfaces, signal contracts, formats, timing assumptions, external dependencies.
 
 ## Decisions and trade-offs
-Summarize consequential decisions and link to detailed records if available.
+Consequential decisions; link to decision records.
+
+## Scope ledger
+Anything built or changed beyond the stated milestone goal.
 
 ## Verification evidence
-List checks actually run and their outcomes. Separate simulation, static analysis, synthesis, timing analysis, and hardware validation.
+Checks actually run and outcomes. Separate simulation, static analysis, synthesis, timing analysis, and hardware validation where relevant. List what was not run.
 
-## Known limitations
-What is incomplete, fragile, unverified, or intentionally deferred?
+## Assumptions and known limitations
+What is incomplete, fragile, assumed, unverified, or deferred?
 
 ## Developer handoff
-A future maintainer should know how to:
+A future maintainer should be able to:
 - Explain <core subsystem>.
 - Trace <important flow>.
 - Run <key verification>.
 - Safely modify <extension point>.
+
+## Review path
+Where to start reading, and the riskiest areas.
 
 ## Next steps
 - [ ] <next engineering task>

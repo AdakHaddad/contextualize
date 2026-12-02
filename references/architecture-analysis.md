@@ -21,8 +21,11 @@ Prefer a small number of useful views:
 - **State:** what is stored, when it changes, and who owns it.
 - **Contracts:** interfaces, invariants, timing, and failure behavior.
 
-Use Mermaid diagrams in Markdown when they clarify real relationships. Keep diagrams synchronized with the inspected implementation.
+Use Mermaid diagrams in Markdown only when they clarify real relationships. Keep them synchronized with the inspected implementation.
 
-## Evidence
+## Evidence and freshness
 
-Attach paths and symbol names to important claims. Label inferred behavior as inference. If evidence is missing, say what must be inspected or tested next.
+- Attach paths and symbol names to important claims.
+- Label inferred behavior as inference. If evidence is missing, say what must be inspected or tested next.
+- End architecture docs with `Verified against: <commit SHA or working-tree state>, <date>`.
+- When updating an existing architecture doc, check each claim you keep against the current code; do not assume old text is still true.

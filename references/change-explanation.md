@@ -1,24 +1,24 @@
-# Change explanation
+# Change explanation: diff discipline
 
-Explain meaningful changes from the actual diff and surrounding implementation.
+Structure lives in `templates/change-digest.md`. This file covers how to inspect a change honestly.
 
-## Questions to answer
+## Inspect
 
-1. What user, system, or engineering problem motivated the change?
-2. What behavior changed—and what intentionally did not change?
-3. Which files, modules, interfaces, and dependencies are affected?
-4. How does the new or modified behavior execute?
-5. Why was this approach selected? What alternatives or trade-offs matter?
-6. What could regress?
-7. What checks were run, and what do their results establish?
+- Read the complete relevant diff and the surrounding implementation, not just the commit message or your own memory of what you did.
+- Classify each hunk: added behavior, removed behavior, refactor, config, generated file, formatting churn, dependency change.
+- Compare the diff to the original request. Anything not asked for goes in the Scope ledger, however small.
+- Do not infer intent from code alone; use the issue, requirement, or conversation, or ask.
 
-## Diff discipline
+## Questions the digest must answer
 
-- Inspect the complete relevant diff, not just the commit message.
-- Distinguish added behavior, removed behavior, refactoring, and generated files.
-- Do not infer intent solely from code; use issue, requirement, discussion, or ask if intent is unclear.
-- Mention unrelated changes only when they affect risk or review.
+1. What problem motivated the change?
+2. What behavior changed, and what intentionally did not?
+3. Where does the behavior live (files, symbols, interfaces, dependencies)?
+4. How does it execute?
+5. Why this approach; which alternatives and trade-offs matter?
+6. What could regress, and where is the agent least sure?
+7. What checks ran, what did they establish, and what was not run?
 
-## Report size
+## Size
 
-A one-file change may need a few bullets. A cross-cutting architectural change may need a structured walkthrough and durable record. Match detail to complexity and future maintenance value.
+One-file change: a few bullets in chat, usually no file. Cross-cutting change: structured digest, possibly a decision record. Match detail to complexity and future maintenance value, not to how much work the agent did.

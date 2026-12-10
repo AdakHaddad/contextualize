@@ -15,14 +15,28 @@ Success is not "a document was written." Success is that a developer who did not
 
 ## When to act (trigger heuristics)
 
-Act in Change or Milestone mode if ANY of these hold:
+Act in **Change** or **Milestone** mode if ANY of these hold:
 - 3+ files touched, or a new module, dependency, or generated file added.
 - A public interface, data format, schema, config contract, or error-handling path changed.
 - State ownership, concurrency, timing, or security-relevant behavior changed.
 - The developer asks to understand, review, or document something.
 - The agent made a choice between real alternatives that the developer did not explicitly specify.
 
-Otherwise stay in Passive mode. When unsure, give a 2-4 line summary and offer more; do not generate a document.
+Act in **Plan checkpoint** mode before generating a large or cross-cutting change.
+
+Act in **Debug** mode when fixing a non-trivial bug.
+
+Act in **Learning** mode when the developer requests onboarding, concept explanation, or subsystem deep-dive.
+
+Act in **Security review** mode for authz, crypto, secrets, compliance, or threat modeling.
+
+Act in **Performance review** mode for latency, throughput, capacity, or optimization work.
+
+Act in **Migration guide** mode for version upgrades, vendor changes, or architectural migrations.
+
+Act in **API documentation** mode when exposing or changing external interfaces.
+
+Otherwise stay in **Passive** mode. When unsure, give a 2-4 line summary and offer more; do not generate a document.
 
 ## Operating modes
 
@@ -55,6 +69,18 @@ Explain the investigation, not just the fix. See `references/debugging-lessons.m
 ### 6. Learning mode (on request, or offered once)
 Teach a concept or subsystem at the depth requested, starting from real files, symbols, and tests of this project. Prefer "trace this flow" or "predict what breaks if X changes" exercises over recall quizzes. Never require them.
 
+### 7. Security review mode
+For authentication, authorization, cryptography, secrets, compliance, and threat modeling. See `references/security.md` and `templates/security-review.md`.
+
+### 8. Performance review mode
+For latency, throughput, resource utilization, capacity planning, and optimization. See `references/performance.md` and `templates/performance-review.md`.
+
+### 9. Migration guide mode
+For version upgrades, vendor changes, architectural migrations. See `templates/migration-guide.md`.
+
+### 10. API documentation mode
+For documenting external interfaces. See `templates/api-documentation.md`.
+
 ## Core rules
 
 1. **Evidence first.** Ground claims in inspected files, symbols, tests, or tool output. Label anything else as inference.
@@ -68,6 +94,35 @@ Teach a concept or subsystem at the depth requested, starting from real files, s
 9. **No secrets.** Never write credentials, tokens, keys, or sensitive environment values to Markdown.
 10. **Preserve human work.** Make focused edits; never silently overwrite human-authored text; leave unrelated uncommitted changes alone.
 
+## Configuration
+
+Load `contextualize.yaml` from the skill directory or project root. It controls:
+- Project type detection and domain references to load
+- Documentation output structure and location
+- Operating mode thresholds and behavior
+- Template paths
+- Git integration settings
+- Verification requirements
+- Risk surfacing minimums
+- Tool integrations (test runners, linters, type checkers, profilers, load testing)
+- Custom hooks
+
+See `contextualize.yaml` for the full schema.
+
+## Domain guidance
+
+Load only when relevant (auto-detected from project type or explicitly configured):
+
+| Domain | Reference file | When to use |
+|---|---|---|
+| Web / Frontend | `references/web.md` | React, Vue, Svelte, Next.js, Remix, SSR/SSG/ISR, bundling, Core Web Vitals |
+| Mobile | `references/mobile.md` | iOS, Android, React Native, Flutter, offline-first, app store |
+| Data / ML | `references/data-ml.md` | Pipelines, feature stores, model lifecycle, experimentation, analytics |
+| API / Backend | `references/api.md` | REST, GraphQL, gRPC, tRPC, WebSockets, event-driven, observability |
+| Security | `references/security.md` | AuthN/AuthZ, crypto, secrets, supply chain, compliance, threat modeling |
+| Performance | `references/performance.md` | Latency, throughput, capacity, profiling, optimization, regression |
+| Hardware / Embedded | `references/hardware.md` | RTL, FPGA, ASIC, embedded, HW/SW co-design, timing, formal |
+
 ## Markdown output policy
 
 Inspect the repository's existing docs structure first and reuse it. If none exists, suggest:
@@ -79,16 +134,25 @@ docs/engineering/
 ├── glossary.md          # non-obvious project terms
 ├── changes/             # change digests for substantial changes
 ├── lessons/             # debug lessons worth keeping
-└── milestones/          # milestone reviews for onboarding/handoff
+├── milestones/          # milestone reviews for onboarding/handoff
+├── onboarding/          # onboarding guides for subsystems
+├── api/                 # API documentation
+├── security/            # security reviews
+└── performance/         # performance reviews
 ```
 
 Create only what is needed. Prefer updating an existing document over adding a new one. See `references/knowledge-maintenance.md`.
 
-## Domain guidance
+## Integration patterns
 
-Load only when relevant:
-- RTL, FPGA, ASIC, embedded, HW/SW co-design: `references/hardware.md`.
-- Other high-risk areas (concurrency, security boundaries, data migrations, numerics): apply the same principle: state what evidence exists (tests, tools, measurements), what exists only by inspection, and what is unverified. Add a domain reference file if a project needs one.
+See `references/integration-patterns.md` for:
+- Git hooks (pre-commit, prepare-commit-msg, post-merge)
+- CI/CD pipelines (GitHub Actions, GitLab CI)
+- Editor integrations (VS Code tasks, Neovim)
+- CLI wrapper script
+- Language-specific patterns (npm, Python, Rust, Go)
+- Documentation site generation (MkDocs, Docusaurus)
+- Automated verification gates (PR checks, release checks)
 
 ## Completion response
 
@@ -109,9 +173,21 @@ References (read only what the task needs):
 - `references/debugging-lessons.md`
 - `references/knowledge-maintenance.md`
 - `references/hardware.md`
+- `references/web.md`
+- `references/mobile.md`
+- `references/data-ml.md`
+- `references/api.md`
+- `references/security.md`
+- `references/performance.md`
+- `references/integration-patterns.md`
 
 Templates:
 - `templates/change-digest.md`
 - `templates/milestone-review.md`
 - `templates/decision-record.md`
 - `templates/debug-lesson.md`
+- `templates/onboarding-guide.md`
+- `templates/api-documentation.md`
+- `templates/migration-guide.md`
+- `templates/security-review.md`
+- `templates/performance-review.md`

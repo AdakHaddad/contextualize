@@ -1,0 +1,155 @@
+# Contextualize Skill Configuration
+
+# Project identification
+project:
+  name: ""                    # Auto-detected from git root or package.json
+  type: ""                    # web, mobile, api, data-ml, hardware, embedded, mixed
+  language: ""                # Primary language(s)
+  framework: ""               # Primary framework(s)
+
+# Documentation output
+docs:
+  root: "docs/engineering"    # Base directory for generated docs
+  structure:
+    architecture: "architecture.md"
+    decisions: "decisions.md"
+    glossary: "glossary.md"
+    changes: "changes/"
+    lessons: "lessons/"
+    milestones: "milestones/"
+    onboarding: "onboarding/"
+    api: "api/"
+    security: "security/"
+    performance: "performance/"
+
+# Operating modes
+modes:
+  passive:
+    enabled: true
+    max_lines: 4              # Max lines for passive summaries
+  plan_checkpoint:
+    enabled: true
+    max_lines: 10
+    require_human_confirmation: false  # Stop and ask if assumption wrong
+  change:
+    enabled: true
+    min_files_for_digest: 3   # Below this, use chat summary
+    max_digest_lines: 40
+  milestone:
+    enabled: true
+    max_review_pages: 2
+  debug:
+    enabled: true
+    write_lesson_threshold: "non-obvious"  # non-obvious, recurrent, invariant-risk
+  learning:
+    enabled: true
+    offer_once_per_session: true
+
+# Domain references to load (auto-detected by project type, or explicit)
+domains:
+  auto_detect: true
+  explicit: []                # e.g., ["web", "api", "security"]
+
+# Templates
+templates:
+  change_digest: "templates/change-digest.md"
+  milestone_review: "templates/milestone-review.md"
+  decision_record: "templates/decision-record.md"
+  debug_lesson: "templates/debug-lesson.md"
+  onboarding_guide: "templates/onboarding-guide.md"
+  api_documentation: "templates/api-documentation.md"
+  migration_guide: "templates/migration-guide.md"
+  security_review: "templates/security-review.md"
+  performance_review: "templates/performance-review.md"
+
+# Git integration
+git:
+  anchor_commits: true        # Add "Verified against: <SHA>" to docs
+  track_uncommitted: true     # Note uncommitted changes in scope ledger
+  branch_aware: true          # Include branch name in docs
+
+# Verification
+verification:
+  require_evidence_class: true    # Label claims with evidence class
+  forbid_unrun_claims: true       # Never say "tested" without proof
+  distinguish_run_results: true   # passed / failed / not run
+
+# Risk surfacing
+risk:
+  min_risk_spots: 2             # Always name at least 2 risk areas
+  max_risk_spots: 3
+
+# Human decision points
+decisions:
+  surface_agent_choices: true   # List choices agent made that human should confirm
+
+# Output formatting
+output:
+  proportional_length: true     # Match detail to complexity
+  no_secrets: true              # Redact credentials, tokens, keys
+  preserve_human_work: true     # Never silently overwrite human text
+
+# Tool integrations (optional, for automation)
+integrations:
+  git:
+    enabled: true
+    diff_tool: "git diff"       # or "gh pr diff", "git diff HEAD~1"
+  test_runners:                 # Commands to run and parse
+    - name: "jest"
+      command: "npm test -- --json"
+      parse: "json"
+    - name: "pytest"
+      command: "pytest --json-report"
+      parse: "json"
+    - name: "cargo test"
+      command: "cargo test -- --format json"
+      parse: "json"
+    - name: "go test"
+      command: "go test -json ./..."
+      parse: "json"
+  linters:
+    - name: "eslint"
+      command: "eslint --format json"
+    - name: "ruff"
+      command: "ruff check --output-format json"
+    - name: "golangci-lint"
+      command: "golangci-lint run --out-format json"
+  type_checkers:
+    - name: "tsc"
+      command: "tsc --noEmit --pretty false"
+    - name: "mypy"
+      command: "mypy --json-report"
+    - name: "cargo check"
+      command: "cargo check --message-format json"
+  bundlers:
+    - name: "webpack"
+      command: "webpack --json"
+    - name: "vite"
+      command: "vite build --mode analyze"
+  profiling:
+    - name: "pprof"
+      command: "go tool pprof -http=:0"
+    - name: "py-spy"
+      command: "py-spy record -o profile.svg -- python app.py"
+  load_testing:
+    - name: "k6"
+      command: "k6 run --out json=results.json script.js"
+    - name: "locust"
+      command: "locust --headless --json --html report.html"
+
+# Custom hooks (shell commands run at specific points)
+hooks:
+  pre_change_digest: ""         # Run before generating change digest
+  post_change_digest: ""        # Run after generating change digest
+  pre_milestone_review: ""      # Run before milestone review
+  post_milestone_review: ""     # Run after milestone review
+  pre_debug_lesson: ""          # Run before debug lesson
+  on_assumption_added: ""       # Run when assumption added to digest
+
+# Team preferences
+team:
+  timezone: "UTC"
+  date_format: "YYYY-MM-DD"
+  commit_link_template: ""      # e.g., "https://github.com/org/repo/commit/{sha}"
+  pr_link_template: ""          # e.g., "https://github.com/org/repo/pull/{num}"
+  issue_link_template: ""       # e.g., "https://github.com/org/repo/issues/{num}"
